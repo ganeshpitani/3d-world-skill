@@ -1,0 +1,10 @@
+node_modules/
+review/
+renders/
+work/*
+!work/.gitkeep
+data/*
+!data/.gitkeep
+*.mp4
+*.wav
+*.raw
