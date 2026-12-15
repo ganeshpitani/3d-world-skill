@@ -21,10 +21,10 @@ Labels that already fit are untouched. Rules that make it work:
 - Props that are not floating labels (a plan held in a hand, a sign on a post, a portrait) must NOT be fitted: leave them out of `labels` or set `board.userData.skip = true`.
 - Still design positions sensibly: place the label where the camera ENDS the move, near the subject, above heads. The fitter is a safety net, not the layout.
 
-**Label gate (do it every version, before the full render):** list each label's pop word, grab one frame ~0.5-1 s after each pop
-(`node tools/capture.mjs frames review/lbl "t1,t2,..."`), tile them (`ffmpeg -i s%02d.jpg -vf scale=270:480,tile=8x2 grid.jpg`)
-and look: every word of every label fully inside the frame, readable at 270 px wide, not overlapping another label or a face,
-not hidden behind terrain / trees. `capture.mjs` frame names are `t12.30.jpg` — copy to `s00.jpg…` first (this ffmpeg build has no glob).
+**Label gate (do it every version, before the full render):** list each label's pop word, take its time + 0.5-1 s, run
+`node tools/label_gate.mjs "t1,t2,..."` and open `review/label_gate.jpg`: every word of every label fully inside the frame,
+readable at 270 px wide, not overlapping another label or a face, not hidden behind terrain / trees.
+(The script renames frames before tiling — Windows ffmpeg builds have no `-pattern_type glob`.)
 
 ## 2. Captions (v1 → v2)
 - v1 captions were too big (92 px) and fought the picture. v2 = "Konaseema style": `CAP = { y: 1500, size: 58, maxW: 760 }`,
@@ -57,3 +57,8 @@ not hidden behind terrain / trees. `capture.mjs` frame names are `t12.30.jpg` �
 - After rendering, spot-check the MP4 itself (`ffmpeg -ss 56 -i out.mp4 -frames:v 1 check.jpg`) on a frame that was broken before, and `ffprobe` the duration.
 - Deliver `<Title_With_Underscores>_vN.mp4` in the project root, keep every version, say what changed and what did not.
 - When the user asks to fix one thing ("remaining don't change it"), change only that system and prove the rest is identical (labels that already fit are untouched by the fitter).
+
+## 7. Tooling across agents (Claude Code bash vs Antigravity PowerShell)
+- Every step has a Node / Python command that runs in any shell: `tools/prep_audio.mjs`, `tools/label_gate.mjs`, `scripts/new_reel.mjs`, `scripts/install.mjs`.
+- `capture.mjs` needs to start Chrome / Edge and a localhost server — inside a terminal sandbox that can fail ("Chrome did not start"); run it unsandboxed.
+- `ffmpeg -pattern_type glob` is not supported on the Windows build — always number frames (`s000.jpg…`) before tiling.

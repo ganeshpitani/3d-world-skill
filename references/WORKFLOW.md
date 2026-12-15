@@ -25,7 +25,7 @@ Project layout (one folder per reel, e.g. `D:\downloads\daily vedios\<month>\<da
 
 ## 2. Set up the project
 ```bash
-cp -r ~/.claude/skills/3d-world-reel/template "<project>/reel"
+node "<skill>/scripts/new_reel.mjs" "<project>/reel"     # <skill> = this skill's folder (~/.gemini/config/skills/3d-world-reel, .agents/skills/3d-world-reel or ~/.claude/skills/3d-world-reel)
 ```
 Before the voice exists: `work/script.txt` = optional `TITLE` / `KEYS` / `ACCENT` rows + one script line per row, then
 `python tools/estimate.py work/script.txt` → draft timing so the world and shots can be built and previewed.
@@ -33,7 +33,7 @@ Before the voice exists: `work/script.txt` = optional `TITLE` / `KEYS` / `ACCENT
 ## 3. Voice → timing
 ```bash
 cd "<project>/reel"
-bash tools/prep_audio.sh "../<voice>.wav"            # prints the duration, writes data/mix.wav + work/v16.raw
+node tools/prep_audio.mjs "../<voice>.wav"           # prints the duration, writes data/mix.wav + work/v16.raw (bash alt: tools/prep_audio.sh)
 python tools/transcribe.py work/v16.raw en work/words_en.json
 ```
 Write `work/segments.txt` by hand (format: header of `tools/align.py`; the real one is `examples/cotton-dora/segments.txt`):
@@ -58,7 +58,7 @@ node tools/capture.mjs check     # CHECK OK; also lists shot lengths: flag any s
 node tools/capture.mjs beats     # BEATS OK (longest gap <= 2.0 s)
 node tools/capture.mjs sheet review/sheet_v1.jpg 0.5 9
 ```
-Then the **label gate** (LESSONS.md §1): one frame ~0.5-1 s after every label pop, tiled into one grid, read it.
+Then the **label gate** (LESSONS.md §1): `node tools/label_gate.mjs "<pop time + 0.5..1 s for every label>"` → open `review/label_gate.jpg` and read every label.
 Also look for: heads / feet cut in mids, caption over a face, people floating or sunk, people standing in water, black or empty
 frames, two same-looking shots in a row, flat colour. Fix, re-sheet, keep every sheet.
 
@@ -66,9 +66,9 @@ frames, two same-looking shots in a row, flat colour. Fix, re-sheet, keep every 
 ```bash
 node tools/capture.mjs video renders/<Title>_v1.mp4 --draft   # quick look (optional)
 node tools/capture.mjs video renders/<Title>_v1.mp4           # final, crf 18, with data/mix.wav
-cp renders/<Title>_v1.mp4 "../<Title>_v1.mp4"
+node -e "require('fs').copyFileSync('renders/<Title>_v1.mp4', '../<Title>_v1.mp4')"   # or cp / Copy-Item
 ```
-Run the final in the background. Then spot-check the MP4 (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 check.jpg` on a frame that was
+Run the final as a background / long-running terminal command (~19 min for 88 s). Then spot-check the MP4 (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 check.jpg` on a frame that was
 broken before) and `ffprobe` the duration (must equal `DUR`). Report the path, length and what changed.
 
 ## 7. Feedback rounds
